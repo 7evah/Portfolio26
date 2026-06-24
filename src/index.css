@@ -136,3 +136,13 @@ h1, h2, h3, h4 {
   border-color: transparent;
   backdrop-filter: blur(2px);
 }
+
+/* Hide custom cursor on mobile / touch devices */
+@media (pointer: coarse) {
+  .custom-cursor-dot, .custom-cursor-outline {
+    display: none !important;
+  }
+  * {
+    cursor: auto !important;
+  }
+}
