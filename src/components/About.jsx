@@ -79,7 +79,7 @@ const About = () => {
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.4 }}
             className="bento-item"
-            style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1449844908441-8829872d2607?auto=format&fit=crop&q=80)', backgroundSize: 'cover', backgroundPosition: 'center' }}
+            style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1449844908441-8829872d2607?auto=format&fit=crop&q=80)', backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: 'var(--glass-bg)' }}
           >
             <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.6)' }} />
             <div style={{ position: 'relative', zIndex: 1, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>

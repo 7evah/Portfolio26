@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion } from 'framer-motion';
 
 const projects = [
@@ -19,29 +19,54 @@ const projects = [
   }
 ];
 
+const isTouchDevice = () =>
+  typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+
 const Projects = () => {
   const [activeProject, setActiveProject] = useState(null);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const previewRef = useRef(null);
+  const rafRef = useRef(null);
 
   useEffect(() => {
+    if (isTouchDevice()) return;
+
     const handleMouseMove = (e) => {
-      setMousePos({ x: e.clientX, y: e.clientY });
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      rafRef.current = requestAnimationFrame(() => {
+        if (previewRef.current) {
+          previewRef.current.style.left = `${e.clientX}px`;
+          previewRef.current.style.top = `${e.clientY}px`;
+        }
+      });
     };
+
     window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
+  const handleMouseEnter = useCallback((index) => {
+    setActiveProject(index);
+  }, []);
+
+  const handleMouseLeave = useCallback(() => {
+    setActiveProject(null);
   }, []);
 
   return (
     <section id="projects" className="section">
-      {/* Floating Image Cursor */}
-      <div 
-        className={`project-preview-img ${activeProject !== null ? 'active' : ''}`}
-        style={{ left: mousePos.x, top: mousePos.y }}
-      >
-        {activeProject !== null && (
-          <img src={projects[activeProject].img} alt="Project Preview" />
-        )}
-      </div>
+      {!isTouchDevice() && (
+        <div
+          ref={previewRef}
+          className={`project-preview-img ${activeProject !== null ? 'active' : ''}`}
+        >
+          {activeProject !== null && (
+            <img src={projects[activeProject].img} alt="Project Preview" />
+          )}
+        </div>
+      )}
 
       <div className="container">
         <motion.h2 
@@ -58,8 +83,8 @@ const Projects = () => {
             <div 
               key={index} 
               className="project-row"
-              onMouseEnter={() => setActiveProject(index)}
-              onMouseLeave={() => setActiveProject(null)}
+              onMouseEnter={() => handleMouseEnter(index)}
+              onMouseLeave={handleMouseLeave}
             >
               <h3 className="project-title">{project.title}</h3>
               <span className="project-category">{project.category}</span>

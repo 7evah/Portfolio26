@@ -1,28 +1,36 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
+
+const isInteractive = (el) =>
+  el.tagName.toLowerCase() === 'a' ||
+  el.tagName.toLowerCase() === 'button' ||
+  el.closest('.magnetic-btn') ||
+  el.closest('.project-row');
 
 const CustomCursor = () => {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [isHovering, setIsHovering] = useState(false);
+  const isMounted = useRef(false);
 
   useEffect(() => {
+    isMounted.current = true;
+    document.documentElement.classList.add('custom-cursor-active');
+
     const updateMousePosition = (e) => {
       setMousePosition({ x: e.clientX, y: e.clientY });
     };
 
     const handleMouseOver = (e) => {
-      if (
-        e.target.tagName.toLowerCase() === 'a' || 
-        e.target.tagName.toLowerCase() === 'button' ||
-        e.target.closest('.magnetic-btn') ||
-        e.target.closest('.project-row')
-      ) {
+      if (isInteractive(e.target)) {
         setIsHovering(true);
       }
     };
 
-    const handleMouseOut = () => {
-      setIsHovering(false);
+    const handleMouseOut = (e) => {
+      const related = e.relatedTarget;
+      if (!related || !isInteractive(related)) {
+        setIsHovering(false);
+      }
     };
 
     window.addEventListener('mousemove', updateMousePosition);
@@ -30,6 +38,8 @@ const CustomCursor = () => {
     document.addEventListener('mouseout', handleMouseOut);
 
     return () => {
+      isMounted.current = false;
+      document.documentElement.classList.remove('custom-cursor-active');
       window.removeEventListener('mousemove', updateMousePosition);
       document.removeEventListener('mouseover', handleMouseOver);
       document.removeEventListener('mouseout', handleMouseOut);
