@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import React, { useState } from 'react';
+import useMousePosition from '../hooks/useMousePosition';
+import AnimatedSectionTitle from './AnimatedSectionTitle';
 
 const projects = [
   {
@@ -21,15 +22,7 @@ const projects = [
 
 const Projects = () => {
   const [activeProject, setActiveProject] = useState(null);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      setMousePos({ x: e.clientX, y: e.clientY });
-    };
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
+  const mousePos = useMousePosition();
 
   return (
     <section id="projects" className="section">
@@ -44,14 +37,7 @@ const Projects = () => {
       </div>
 
       <div className="container">
-        <motion.h2 
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          className="section-title text-gradient"
-        >
-          Selected Works
-        </motion.h2>
+        <AnimatedSectionTitle>Selected Works</AnimatedSectionTitle>
 
         <div className="projects-list">
           {projects.map((project, index) => (

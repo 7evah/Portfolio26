@@ -24,16 +24,3 @@ main {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--accent-light);
 }
-
-/* Sections */
-section {
-  padding: 100px 0;
-  position: relative;
-}
-
-.section-title {
-  font-size: 2.5rem;
-  font-weight: 700;
-  margin-bottom: 3rem;
-  text-align: center;
-}
