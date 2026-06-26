@@ -1,7 +1,28 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 
 const Contact = () => {
+  const [formStatus, setFormStatus] = useState('idle');
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    const form = e.target;
+    const name = form.elements[0].value.trim();
+    const email = form.elements[1].value.trim();
+    const message = form.elements[2].value.trim();
+
+    if (!name || !email || !message) {
+      setFormStatus('error');
+      console.warn('Contact form submitted with empty fields');
+      return;
+    }
+
+    console.info('Contact form submitted:', { name, email, message });
+    setFormStatus('success');
+    form.reset();
+  };
+
   return (
     <section id="contact" className="section" style={{ paddingBottom: '10vh' }}>
       <div className="container">
@@ -38,10 +59,22 @@ const Contact = () => {
             viewport={{ once: true }}
             transition={{ delay: 0.4, duration: 0.6 }}
           >
-            <form onSubmit={(e) => e.preventDefault()}>
+            <form onSubmit={handleSubmit}>
               <input type="text" placeholder="What's your name?" className="minimal-input" required />
               <input type="email" placeholder="Your email address?" className="minimal-input" required />
               <textarea placeholder="Tell me about your project..." className="minimal-input" style={{ minHeight: '100px', resize: 'none' }} required></textarea>
+
+              {formStatus === 'success' && (
+                <p style={{ color: 'var(--accent-light)', marginBottom: '1rem' }}>
+                  Thanks! Your message has been received.
+                </p>
+              )}
+              {formStatus === 'error' && (
+                <p style={{ color: '#ff6b6b', marginBottom: '1rem' }}>
+                  Please fill in all fields before submitting.
+                </p>
+              )}
+
               <button type="submit" className="magnetic-btn" style={{ background: 'var(--text-primary)', color: 'var(--bg-color)', width: '100%' }}>
                 <span>Send Message</span>
               </button>
