@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 
 const projects = [
@@ -22,6 +22,7 @@ const projects = [
 const Projects = () => {
   const [activeProject, setActiveProject] = useState(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [failedImages, setFailedImages] = useState(new Set());
 
   useEffect(() => {
     const handleMouseMove = (e) => {
@@ -31,15 +32,24 @@ const Projects = () => {
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []);
 
+  const handleImageError = useCallback((index) => {
+    setFailedImages((prev) => new Set(prev).add(index));
+    console.warn(`Failed to load image for project: ${projects[index].title}`);
+  }, []);
+
   return (
     <section id="projects" className="section">
       {/* Floating Image Cursor */}
       <div 
-        className={`project-preview-img ${activeProject !== null ? 'active' : ''}`}
+        className={`project-preview-img ${activeProject !== null && !failedImages.has(activeProject) ? 'active' : ''}`}
         style={{ left: mousePos.x, top: mousePos.y }}
       >
-        {activeProject !== null && (
-          <img src={projects[activeProject].img} alt="Project Preview" />
+        {activeProject !== null && !failedImages.has(activeProject) && (
+          <img
+            src={projects[activeProject].img}
+            alt={`Preview of ${projects[activeProject].title}`}
+            onError={() => handleImageError(activeProject)}
+          />
         )}
       </div>
 
